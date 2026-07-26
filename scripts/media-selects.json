@@ -1,0 +1,33 @@
+{
+  "worlds": [
+    { "slug": "dream-car-delivery", "src": "car-27968215",   "focus": "center" },
+    { "slug": "wedding",            "src": "wedding-37331192", "focus": "center" },
+    { "slug": "business-branding",  "src": "business-19222066", "focus": "center" },
+    { "slug": "makeup",             "src": "makeup-16458598",  "focus": "center" },
+    { "slug": "gym",                "src": "gym-6389516",      "focus": "center" },
+    { "slug": "property",           "src": "property-3098894", "focus": "center" },
+    { "slug": "portrait",           "src": "portrait-20793678", "focus": "center" },
+    { "slug": "drone",              "src": "drone-12534224",   "focus": "center" }
+  ],
+  "frames": [
+    { "slug": "frame-01", "src": "car-6872573" },
+    { "slug": "frame-02", "src": "makeup-10292573" },
+    { "slug": "frame-03", "src": "car-29909550" },
+    { "slug": "frame-04", "src": "portrait-35964821" },
+    { "slug": "frame-05", "src": "property-34971588" },
+    { "slug": "frame-06", "src": "wedding-34575973" },
+    { "slug": "frame-07", "src": "business-11388583" },
+    { "slug": "frame-08", "src": "car-9530584" },
+    { "slug": "frame-09", "src": "gym-33360904" },
+    { "slug": "frame-10", "src": "drone-8417928" },
+    { "slug": "process", "src": "business-7778897" },
+    { "slug": "frame-11", "src": "wedding-11516390" },
+    { "slug": "frame-12", "src": "property-7522607" },
+    { "slug": "frame-13", "src": "car-31299116" },
+    { "slug": "frame-14", "src": "makeup-20194705" },
+    { "slug": "frame-15", "src": "business-33868454" },
+    { "slug": "frame-16", "src": "car-23228379" },
+    { "slug": "frame-17", "src": "portrait-37149685" },
+    { "slug": "frame-18", "src": "gym-29027900" }
+  ]
+}
