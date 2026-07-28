@@ -6,19 +6,21 @@ import { site } from '@/content/site';
  * number, so the number can only ever be wrong in one place.
  */
 
-const digits = site.phoneE164.replace(/[^\d]/g, '');
+/** E.164 without the leading +, which is the form wa.me expects. */
+export const waDigits = site.phoneE164.replace(/\D/g, '');
 
 export const telHref = `tel:${site.phoneE164}`;
 
 export const mailHref = `mailto:${site.email}`;
 
 /**
- * WhatsApp prefill. Kept deliberately generic — it must not claim the sender
- * is booking a specific package, since the user has not chosen one yet.
+ * WhatsApp prefill. Kept deliberately generic unless a context is passed — it
+ * must not claim the sender is booking a specific package when they have not
+ * chosen one.
  */
 export function whatsappHref(context?: string): string {
   const message = context
     ? `Hi KING15, I'd like to enquire about ${context}.`
     : `Hi KING15, I'd like to enquire about a shoot.`;
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${waDigits}?text=${encodeURIComponent(message)}`;
 }

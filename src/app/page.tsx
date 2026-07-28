@@ -1,67 +1,66 @@
-import { Preloader } from '@/components/motion/Preloader';
-import { Cursor } from '@/components/motion/Cursor';
-import { ScrollProgress } from '@/components/motion/ScrollProgress';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
-import { Choreograph } from '@/components/motion/Choreograph';
-import { SiteHeader } from '@/components/SiteHeader';
-import { SiteFooter } from '@/components/SiteFooter';
-import { MobileBar } from '@/components/MobileBar';
-import { Opening } from '@/components/chapters/Opening';
-import { Studio } from '@/components/chapters/Studio';
-import { Worlds } from '@/components/chapters/Worlds';
-import { Storm } from '@/components/chapters/Storm';
-import { Manifesto } from '@/components/chapters/Manifesto';
-import { Process } from '@/components/chapters/Process';
-import { Packages } from '@/components/chapters/Packages';
-import { Book } from '@/components/chapters/Book';
+import { Hero } from '@/components/sections/Hero';
+import { Trust } from '@/components/sections/Trust';
+import { ServiceCards } from '@/components/sections/ServiceCards';
+import { Work } from '@/components/sections/Work';
+import { WhyKing15 } from '@/components/sections/WhyKing15';
+import { Process } from '@/components/sections/Process';
+import { Packages } from '@/components/sections/Packages';
+import { Testimonials } from '@/components/sections/Testimonials';
+import { Instagram } from '@/components/sections/Instagram';
+import { Faqs } from '@/components/sections/Faqs';
+import { Book } from '@/components/sections/Book';
+import { homeFaqs } from '@/content/services';
+import { JsonLd } from '@/components/JsonLd';
+import { faqSchema } from '@/lib/seo';
 
 /**
- * The homepage reads as one sequence, not a stack of sections.
+ * The homepage, in the blueprint's own order:
  *
- * The chapter order alternates ink and paper, and alternates dense (SHEET)
- * against singular (HOLD) — that alternation is the pacing engine described in
- * docs/CREATIVE_DIRECTION.md.
+ *   Sticky navigation ....... SiteHeader (app/layout.tsx)
+ *   Full-screen hero video .. Hero
+ *   Trust section ........... Trust
+ *   Service cards ........... ServiceCards
+ *   Featured work ........... Work
+ *   Why KING15 .............. WhyKing15
+ *   Process ................. Process
+ *   Package preview ......... Packages
+ *   Testimonials ............ Testimonials  (renders nothing until real ones exist)
+ *   Instagram feed .......... Instagram
+ *   Final CTA ............... Book
  *
- *   01 ink    HOLD    the opening frame — title sequence
- *   02 paper  SELECT  the contact sheet, edited in front of you
- *   03 ink    SHEET   eight worlds — a rail you drive
- *   04 ink    STORM   everything we shoot — the loud one
- *   05 paper  HOLD    not just pictures. pure emotions. — the silence
- *   06 paper  —       how it is made — the stepper
- *   07 ink    SELECT  dream car delivery
- *   08 paper  —       book
+ * The previous homepage was an eight-chapter cinematic sequence with its own
+ * pacing theory. It was the better piece of design and the worse business
+ * site: it buried the services behind a drag-rail that linked nowhere, hid
+ * five of six process steps from crawlers, and never asked for the booking.
+ * The blueprint's closing instruction is the one that decides it —
  *
- * The storm exists to be spent: chapter 05 is quiet because 04 was not.
+ *   "Do not build a photography portfolio. Build a premium business website
+ *    optimized for trust, SEO, performance and conversions."
  *
- * On control: chapters 03, 04 and 06 all move sideways, and NONE of them take
- * the page scroll to do it. They were pinned scrubs — the page froze and the
- * content was dragged past you at whatever rate you happened to be scrolling,
- * with no way back and no way out. Every one of them is now something the
- * visitor operates: rails they can flick, drag, step or tab through, which run
- * gently on their own until the moment they are touched. The page scroll is
- * never intercepted anywhere on this site.
+ * Sections alternate white and a barely-tinted band so the page has rhythm
+ * without a second colour, which is what the "minimal luxury, white background"
+ * design system allows.
  */
 export default function HomePage() {
   return (
     <>
-      <Preloader />
       <SmoothScroll />
-      <Choreograph />
-      <Cursor />
-      <ScrollProgress />
-      <SiteHeader />
-      <main className="pb-12 md:pb-0">
-        <Opening />
-        <Studio />
-        <Worlds />
-        <Storm />
-        <Manifesto />
+      <JsonLd data={faqSchema(homeFaqs)} />
+
+      <main id="main">
+        <Hero />
+        <Trust />
+        <ServiceCards />
+        <Work />
+        <WhyKing15 />
         <Process />
         <Packages />
+        <Testimonials />
+        <Instagram />
+        <Faqs items={homeFaqs} />
         <Book />
       </main>
-      <SiteFooter />
-      <MobileBar />
     </>
   );
 }

@@ -49,42 +49,13 @@ for (const f of selects.frames) {
 }
 
 /* -------------------------------------------------------------------------- *
- * Hero posters, cut from the opening frame of the hero film.
+ * The hero posters USED to be built here, from a saved frame grab, with the
+ * crop sized to keep a generator watermark out of shot.
  *
- * Master frame is 1280x720. The generator watermark sits at x 1136..1184,
- * y 576..625, so every crop below stops short of x=1136 and the watermark is
- * absent from the shipped file rather than merely covered.
+ * They now belong to `scripts/build-hero.mjs`, which builds the posters, both
+ * video encodes and the social card together from the client master — so the
+ * poster and the film it fades into can no longer drift apart, which is exactly
+ * what had happened (a blue poster over a red film). Run that script instead.
  * -------------------------------------------------------------------------- */
-console.log('hero posters:');
-mkdirSync('public/media/hero', { recursive: true });
-const heroFrame = '.qa/frames-commercial/f00_0.00s.png';
 
-// Desktop: a 2.25:1 cinematic band, source y 0..569 — matches
-// `object-position: top` on the video.
-//
-// The watermark is cropped VERTICALLY here rather than horizontally. That is
-// deliberate: cropping the width to 1080 threw away 16% of the only horizontal
-// resolution this 1280px master has, and the hero then had to be upscaled 1.78x
-// to fill a 1920 viewport, which is exactly why it looked soft. Cropping the
-// height instead keeps the full 1280 width — a 1.5x upscale at 1920 and
-// near-native at 1440 — and yields a wider, more cinematic frame at the same
-// time.
-// 1280x560 is exactly 16:7. The hero box is locked to that ratio in CSS rather
-// than to a vh height: with a vh height the box aspect changes with the
-// viewport, and at 1440x900 it worked out to 2.10:1, which revealed source
-// y 0..608 and put the watermark back on screen. A fixed ratio is the only way
-// the crop is guaranteed. 560 leaves 16px of margin above the watermark at 576.
-await sharp(heroFrame)
-  .extract({ left: 0, top: 0, width: 1280, height: 560 })
-  .jpeg({ quality: 90, mozjpeg: true })
-  .toFile('public/media/hero/poster-wide.jpg');
-console.log('  poster-wide.jpg   1280x560 (16:7)');
-
-// Mobile: 4:5, source x 352..928 — matches `object-position: center` on the video.
-await sharp(heroFrame)
-  .extract({ left: 352, top: 0, width: 576, height: 720 })
-  .jpeg({ quality: 88, mozjpeg: true })
-  .toFile('public/media/hero/poster-portrait.jpg');
-console.log('  poster-portrait.jpg 576x720 (4:5)');
-
-console.log('\ndone');
+console.log('\ndone  (hero assets: node scripts/build-hero.mjs)');

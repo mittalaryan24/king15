@@ -62,57 +62,74 @@ recorded in `scripts/media-candidates.json`; the selection in
 
 ## 2 — HERO FILM
 
+Every hero asset is built by **`node scripts/build-hero.mjs`** from the single
+client master. Do not hand-edit any of them — regenerate.
+
+| Output | Spec | Size |
+|---|---|---|
+| `video/hero-desktop.mp4` | 1280×720, 10.0s, H.264 high, CRF 23, faststart | 1.78 MB |
+| `video/hero-mobile.mp4` | 576×720 (4:5 crop at x 352), CRF 27, faststart | 576 KB |
+| `hero/poster-wide.jpg` | 1280×720, frame 0 | 83 KB |
+| `hero/poster-portrait.jpg` | 576×720, frame 0, same crop as the mobile encode | 42 KB |
+| `hero/social-card.jpg` | 1200×630, cut from t=9.2s | 63 KB |
+
 | | |
 |---|---|
-| **Local file** | `public/media/video/hero-commercial.mp4` |
+| **Master** | `_client/A_premium_cinematic_commercial.mp4` (git-ignored) |
 | **Category** | Dream Car Delivery — hero |
-| **Origin** | Supplied by the client/user as `A_premium_cinematic_commercial.mp4` |
-| **Provenance** | **AI-generated.** Carries a Google/Gemini-family generator watermark. |
-| **Specs** | 1280×720, 10.01s, H.264, 2.4 MB |
-| **Status** | **TEMPORARY — must be replaced or remediated before launch** |
+| **Origin** | Supplied by the client |
+| **Provenance** | **AI-generated.** Carried a Google/Gemini-family generator watermark. |
+| **Master specs** | 1280×720, 10.01s, H.264, 2.4 MB |
+| **Status** | **TEMPORARY — must be replaced before launch** |
 
-The clip is cinematically excellent and matches the intended hero arc almost
-exactly: macro headlight detail → front-quarter reveal → full side profile →
-held rear-three-quarter composition in a concrete architectural space.
+The clip matches the intended hero arc almost exactly: macro headlight detail →
+front-quarter reveal → full side profile → held rear-three-quarter composition
+in a concrete architectural space.
 
-### ⚠ Two defects that block production use
+### Three faults that were fixed
 
-**1. Generator watermark.**
-A four-point sparkle sits at **x 1136–1184, y 576–625** of the 1280×720 frame,
-static in every frame (measured with `scripts/measure-watermark.mjs`).
+**1. The shipped video was a different car from the poster.**
+`hero-desktop.mp4` and `hero-mobile.mp4` were a **red** coupe while both
+posters — and the client's own master — are a **blue** one. The poster painted
+first and the film faded over it, so the hero visibly changed vehicle about a
+second after load. Both encodes are now rebuilt from the master.
 
-It is **cropped out, not covered up**:
+**2. The mobile encode did not match its own poster.**
+A 16:9 video faded over a 4:5 poster, and a landscape film was then scaled
+~2.4× to cover a portrait phone viewport — most of its bitrate spent on pixels
+`object-fit: cover` immediately discarded, and the visible part soft. Mobile now
+gets a purpose-cut 4:5 encode and a poster cut from the identical window, so
+the handoff is invisible.
 
-- **Desktop** — the film is presented in a **3:2 frame** with
-  `object-fit: cover; object-position: left`, showing only source x 0–1080.
-- **Mobile** — a **4:5 frame** with `object-position: center`, showing source
-  x 352–928.
+**3. The watermark was hidden by the layout rather than removed.**
+A four-point sparkle sat at **x 1136–1184, y 576–625** of the 1280×720 frame,
+static in every frame (measured by `scripts/measure-watermark.mjs`). It was
+kept off screen by a 1.22 CSS over-scale plus `object-position: left`, which
+made the hero's crop, aspect ratio and drift animation all load-bearing for a
+rights problem — and shipped the mark to every browser regardless.
 
-Both windows stop well short of x = 1136. 3:2 is also the 35mm still-frame
-ratio, so the crop is an editorial decision the concept wanted anyway rather
-than damage control.
+It is now removed at the source with ffmpeg `delogo`, so it is **physically
+absent from every file the site serves**. Verified by re-running
+`measure-watermark.mjs` against a frame of the output: no bright pixels in the
+bottom-right quadrant. With the mark genuinely gone the CSS was freed to frame
+the film on its merits — full frame, centred, at a gentle 1.03→1.10 push.
 
-The posters are cut from the same frame with the watermark physically absent
-from the file (`hero/poster-wide.jpg` 1080×720, `hero/poster-portrait.jpg`
-576×720).
+### ⚠ Still a launch blocker
 
-**Caveat, stated plainly:** the *source file* still contains the watermark and
-is still served to the browser. It is never visible, but it is present. For
-production the clip must be re-encoded with the region physically removed, or —
-better — regenerated without a watermark per `HERO_VIDEO_PROMPT.md`.
+Removing a watermark does not make this footage KING15's to use.
 
-**2. Trademarked vehicle.**
-The car is a clearly identifiable **Aston Martin DBS**, with the winged badge
-visible on the rear and the wheel centre caps. Using a marque's trademarked
-design and badging to advertise an unrelated commercial service is a rights
-question KING15 has no clearance for. No text anywhere on the site names the
-vehicle, but the footage itself remains a risk.
+- **It is AI-generated**, and it is not the studio's own work.
+- **The car is a clearly identifiable Aston Martin DBS**, with the winged badge
+  visible on the rear and the wheel centre caps. Using a marque's trademarked
+  design and badging to advertise an unrelated commercial service is a rights
+  question KING15 has no clearance for. No text anywhere on the site names the
+  vehicle, but the footage itself remains a risk.
 
-**Recommendation:** regenerate the hero film from
-`docs/HERO_VIDEO_PROMPT.md`, which specifies a non-badged vehicle of no
-identifiable marque and no watermark.
+**Recommendation:** regenerate the hero film from `docs/HERO_VIDEO_PROMPT.md`,
+which specifies a non-badged vehicle of no identifiable marque and no
+watermark — then re-run `scripts/build-hero.mjs`, which needs no changes.
 
-A third, minor note: the clip is 10s where the brief asked for 5–8s. It loops
+A minor note: the clip is 10s where the brief asked for 5–8s. It loops
 acceptably but a purpose-generated 6s film would loop better.
 
 ---
@@ -153,6 +170,10 @@ All self-hosted at build time — no runtime request to Google, no CLS.
 ## 5 — BEFORE LAUNCH
 
 - [ ] Replace all 18 stills with approved KING15 photography
-- [ ] Replace or remediate the hero film (watermark + trademarked vehicle)
-- [ ] Re-encode hero at 5–8s with a clean loop point, plus a separate mobile encode
+- [ ] Replace the hero film — it is AI-generated and the car is a badged Aston
+      Martin. The watermark is gone; the rights problem is not.
+- [ ] Re-encode at 5–8s with a clean loop point (`scripts/build-hero.mjs` needs
+      no changes — point it at the new master)
 - [ ] Confirm no asset implies a client relationship KING15 does not have
+- [ ] Set `NEXT_PUBLIC_SITE_URL` so canonicals, OG URLs and the sitemap resolve
+      to the real domain

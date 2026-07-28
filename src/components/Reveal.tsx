@@ -5,31 +5,30 @@ import { useEffect, useRef, useState, type ElementType, type ReactNode } from 'r
 /**
  * Flags a block as "in view" by setting data-shown on it, once.
  *
- * The motion itself lives in CSS (globals.css) so prefers-reduced-motion can
- * neutralise it without this component knowing — the observer still fires and
- * still sets data-shown, the CSS just resolves it instantly. Reduced motion
- * therefore yields a fully composed page rather than a page missing content.
+ * The motion itself lives in CSS (`.reveal` in globals.css) so
+ * prefers-reduced-motion can neutralise it without this component knowing —
+ * the observer still fires and still sets the flag, the CSS just resolves it
+ * instantly. Reduced motion therefore yields a fully composed page rather than
+ * a page missing content.
  *
  * IMPORTANT: this element must never be given clip-path or any zero-area
  * clipping. Clipping is folded into the intersection rect, so an element that
- * clips itself to nothing is reported as never intersecting and deadlocks —
- * it never shows, and lazy images inside it never load. Frame uncovering is
- * done with a .wipe overlay child instead.
+ * clips itself to nothing is reported as never intersecting and deadlocks — it
+ * never shows, and lazy images inside it never load.
  */
 export function Reveal({
   children,
   as: Tag = 'div',
-  variant = 'rise',
-  delay = 0,
+  /** Set false when the children carry `.reveal` themselves and should stagger. */
+  self = true,
   className = '',
+  ...rest
 }: {
   children: ReactNode;
   as?: ElementType;
-  /** 'rise' nudges the block in; 'none' only sets the flag, for .wipe children. */
-  variant?: 'rise' | 'none';
-  delay?: number;
+  self?: boolean;
   className?: string;
-}) {
+} & Record<string, unknown>) {
   const ref = useRef<HTMLElement>(null);
   const [shown, setShown] = useState(false);
 
@@ -50,10 +49,10 @@ export function Reveal({
     observer.observe(el);
 
     // Safety net. A reveal that never fires leaves its content permanently
-    // invisible, which is a far worse failure than an un-animated entrance —
-    // so after a few seconds the block shows regardless of what the observer
-    // did or did not report.
-    const failsafe = window.setTimeout(() => setShown(true), 3000);
+    // invisible, which is a far worse failure than a missing entrance — so
+    // after a few seconds the block shows regardless of what the observer did
+    // or did not report.
+    const failsafe = window.setTimeout(() => setShown(true), 2500);
 
     return () => {
       observer.disconnect();
@@ -64,9 +63,9 @@ export function Reveal({
   return (
     <Tag
       ref={ref}
-      className={`${variant === 'rise' ? 'rise ' : ''}${className}`}
+      className={`${self ? 'reveal ' : ''}${className}`}
       data-shown={shown || undefined}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+      {...rest}
     >
       {children}
     </Tag>

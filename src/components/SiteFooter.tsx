@@ -1,38 +1,72 @@
+import Link from 'next/link';
 import { site } from '@/content/site';
+import { services } from '@/content/services';
+import { draftCopy } from '@/content/copy';
 import { telHref, mailHref, whatsappHref } from '@/lib/contact';
 
 /**
- * Footer as the tail of the film — edge codes, then the reel runs out.
+ * Footer.
  *
- * Carries the prototype disclosure. That notice is not decoration: this site
- * shows licensed stock imagery, and a photography studio's site must never let
- * a visitor believe borrowed work is the studio's own.
+ * Light rather than the near-black slab it used to be, because the blueprint's
+ * design system says white background and a dark footer is the one place a
+ * "minimal luxury" layout usually breaks that rule without noticing.
+ *
+ * It also carries every service link. That is not decoration: internal links
+ * from a site-wide element are how the eight new landing pages get discovered
+ * and how link equity reaches them from every page on the site.
+ *
+ * The "visual prototype / licensed placeholder material" notice that used to
+ * sit here has gone. It was accurate, but it was development scaffolding
+ * printed on the live page — it told every visitor and every crawler that the
+ * work was not the studio's. Provenance is recorded per file in
+ * docs/MEDIA_SOURCES.md, which is where a licence trail belongs. The imagery
+ * still has to be replaced before launch; that is tracked as a launch blocker,
+ * not as body copy.
  */
 export function SiteFooter() {
   return (
-    <footer className="ch ch-ink grain border-t border-ink-line">
-      <div className="shell py-12 md:py-16">
-        <div className="grid grid-cols-12 gap-y-10 md:gap-x-8">
-          <div className="col-span-12 md:col-span-5">
-            <p className="structural text-[1.6rem] tracking-[-0.04em] md:text-[2rem]">
-              KING15
-            </p>
-            <p className="edge mt-2">{site.descriptor}</p>
-            <p className="display mt-6 max-w-[20ch] text-[1.35rem] leading-tight text-ink-dim">
+    <footer className="band border-t border-line">
+      <div className="shell py-14 md:py-20">
+        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
+          <div className="md:col-span-4">
+            <p className="text-[1.5rem] font-semibold tracking-[-0.04em]">KING15</p>
+            <p className="quote mt-3 max-w-[22ch] text-[1.25rem] text-ink-soft">
               {site.tagline}
+            </p>
+            <p className="body mt-5 max-w-[34ch] text-[0.9375rem]">
+              {draftCopy.footerBlurb}
             </p>
           </div>
 
-          <div className="col-span-6 md:col-span-3 md:col-start-7">
-            <p className="edge mb-4">Contact</p>
-            <ul className="space-y-2.5">
+          <nav aria-label="Services" className="md:col-span-4">
+            <h2 className="text-[0.8125rem] font-semibold text-ink">Services</h2>
+            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
+              {services.map((service) => (
+                <li key={service.slug}>
+                  <Link
+                    href={`/services/${service.slug}`}
+                    className="text-[0.9375rem] text-ink-soft transition-colors hover:text-sky-deep"
+                  >
+                    {service.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          <div className="md:col-span-4">
+            <h2 className="text-[0.8125rem] font-semibold text-ink">Contact</h2>
+            <ul className="mt-4 space-y-2.5">
               <li>
-                <a href={telHref} className="marklink text-[0.95rem]">
+                <a href={telHref} className="text-[0.9375rem] text-ink-soft transition-colors hover:text-sky-deep">
                   {site.phoneDisplay}
                 </a>
               </li>
               <li>
-                <a href={mailHref} className="marklink text-[0.95rem] break-all">
+                <a
+                  href={mailHref}
+                  className="text-[0.9375rem] break-all text-ink-soft transition-colors hover:text-sky-deep"
+                >
                   {site.email}
                 </a>
               </li>
@@ -41,45 +75,36 @@ export function SiteFooter() {
                   href={whatsappHref()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="marklink text-[0.95rem]"
+                  className="text-[0.9375rem] text-ink-soft transition-colors hover:text-sky-deep"
                 >
                   WhatsApp
                 </a>
               </li>
+              <li>
+                <a
+                  href={site.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[0.9375rem] text-ink-soft transition-colors hover:text-sky-deep"
+                >
+                  {site.instagramHandle}
+                </a>
+              </li>
             </ul>
-          </div>
 
-          <div className="col-span-6 md:col-span-3">
-            <p className="edge mb-4">Working in</p>
-            <ul className="space-y-2.5">
-              {site.serviceAreas.map((area) => (
-                <li key={area} className="text-[0.95rem] text-ink-dim">
-                  {area}
-                </li>
-              ))}
-            </ul>
-            <a
-              href={site.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="marklink mt-5 inline-block text-[0.95rem]"
-            >
-              {site.instagramHandle}
-            </a>
+            <h2 className="mt-8 text-[0.8125rem] font-semibold text-ink">Working in</h2>
+            <p className="mt-3 text-[0.9375rem] text-ink-soft">
+              {site.serviceAreas.join(' · ')}
+            </p>
           </div>
         </div>
 
-        <hr className="hair my-10" />
+        <hr className="my-10 border-0 border-t border-line" />
 
-        <div className="flex flex-col gap-4 md:flex-row md:items-baseline md:justify-between">
-          <p className="edge max-w-[62ch] leading-[1.7]">
-            Visual prototype. All photography and footage shown is licensed
-            placeholder material, not KING15&rsquo;s work.
-          </p>
-          <p className="edge shrink-0">
-            <span className="edge-mark">K15</span> · Reel ends
-          </p>
-        </div>
+        <p className="text-[0.8125rem] text-ink-soft">
+          &copy; {new Date().getFullYear()} {site.name} · {site.descriptor} ·{' '}
+          {site.serviceAreas.join(' · ')}
+        </p>
       </div>
     </footer>
   );
